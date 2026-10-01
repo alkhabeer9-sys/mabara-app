@@ -1,0 +1,37 @@
+name: mabara_app
+description: تطبيق مبرة آل كاظم — رصيد + طلب قرض (يربط مع نفس موقع المبرة عبر api/)
+publish_to: 'none'
+version: 1.1.0+2
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  shared_preferences: ^2.2.0
+  webview_flutter: ^4.13.0
+  flutter_local_notifications: ^19.0.0
+  timezone: ^0.10.0
+  local_auth: ^2.3.0
+  flutter_secure_storage: ^9.2.0
+  share_plus: ^11.0.0
+  url_launcher: ^6.3.0
+  google_fonts: ^6.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/logo.png"
