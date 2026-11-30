@@ -47,6 +47,16 @@ jobs:
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings || true
       - run: flutter build apk --release --split-per-abi
 
+      - name: مقارنة توقيع النسخة الجديدة مع الإصدار 1.1.0 المنشور
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download 1.1.0 -R "$GITHUB_REPOSITORY" -p app-arm64-v8a-release.apk -D old || { echo "تعذر تنزيل 1.1.0"; exit 0; }
+          OLD=$(keytool -printcert -jarfile old/app-arm64-v8a-release.apk | grep -m1 'SHA256:')
+          NEW=$(keytool -printcert -jarfile build/app/outputs/flutter-apk/app-arm64-v8a-release.apk | grep -m1 'SHA256:')
+          echo "OLD $OLD"; echo "NEW $NEW"
+          if [ "$OLD" = "$NEW" ]; then echo "SIGNATURE_MATCH=yes" | tee -a "$GITHUB_STEP_SUMMARY"; else echo "SIGNATURE_MATCH=no" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: mabara-apk
