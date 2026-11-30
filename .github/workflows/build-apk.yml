@@ -55,6 +55,7 @@ jobs:
       - run: flutter build apk --release --split-per-abi
 
       - name: مقارنة توقيع النسخة الجديدة مع الإصدار 1.1.0 المنشور
+        id: sig
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
