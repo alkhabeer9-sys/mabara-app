@@ -571,10 +571,13 @@ class MabaraApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         textTheme: GoogleFonts.cairoTextTheme(),
+        // الهوية البصرية 2026 — ألوان شعار المبرة: أخضر #103A26 وذهبي #BC8F30
         colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF1B5FAA),
+            seedColor: const Color(0xFF103A26),
+            primary: const Color(0xFF1C5239),
+            secondary: const Color(0xFFBC8F30),
             brightness: Brightness.light),
-        scaffoldBackgroundColor: const Color(0xFFF2F5FA),
+        scaffoldBackgroundColor: const Color(0xFFF7F5EE),
         appBarTheme: const AppBarTheme(centerTitle: true, elevation: 0),
         cardTheme: CardThemeData(
             elevation: 2,
@@ -595,9 +598,10 @@ class MabaraApp extends StatelessWidget {
         textTheme: GoogleFonts.cairoTextTheme(
             ThemeData(brightness: Brightness.dark).textTheme),
         colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF1B5FAA),
+            seedColor: const Color(0xFF103A26),
+            secondary: const Color(0xFFD9B45E),
             brightness: Brightness.dark),
-        scaffoldBackgroundColor: const Color(0xFF101418),
+        scaffoldBackgroundColor: const Color(0xFF0E1712),
         appBarTheme: const AppBarTheme(centerTitle: true, elevation: 0),
         cardTheme: CardThemeData(
             elevation: 2,
@@ -1073,7 +1077,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(22),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Image.asset('assets/logo.png', height: 84,
+                    Image.asset('assets/logo-mark.png', height: 120,
                         errorBuilder: (_, __, ___) => Icon(
                             Icons.mosque,
                             size: 64,
@@ -1383,8 +1387,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft,
                             colors: [
-                              Color(0xFF1B5FAA),
-                              Color(0xFF0D2E5C)
+                              Color(0xFF1C5239),
+                              Color(0xFF103A26)
                             ]),
                         borderRadius: BorderRadius.circular(20)),
                     child: Column(children: [
@@ -2541,7 +2545,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                           0.75),
                               decoration: BoxDecoration(
                                   color: mine
-                                      ? const Color(0xFF4A6FA5)
+                                      ? const Color(0xFF1C5239)
                                       : Colors.grey.shade200,
                                   borderRadius: BorderRadius.circular(12)),
                               child: Column(
@@ -3536,6 +3540,7 @@ class _PayScreenState extends State<PayScreen> {
   String? loanId;
   List notices = [];
   String msg = '';
+  String subHint = '';
   bool busy = false;
 
   @override
@@ -3545,6 +3550,26 @@ class _PayScreenState extends State<PayScreen> {
     monC.text =
         '${now.year}-${now.month.toString().padLeft(2, '0')}';
     _refresh();
+    _suggestMonth();
+  }
+
+  /// اقتراح أقدم شهر ناقص (مثل الترحيل التلقائي في الموقع).
+  Future<void> _suggestMonth() async {
+    try {
+      final s = await Api.subscriptions();
+      if (s['ok'] != true) return;
+      final miss = (((s['last12'] as List?) ?? [])
+              .where((m) => (m as Map)['status'] == 'missing')
+              .map((m) => '${(m as Map)['month']}')
+              .toList()
+            ..sort());
+      if (!mounted || miss.isEmpty) return;
+      setState(() {
+        monC.text = miss.first;
+        subHint =
+            'لديك شهور ناقصة (${miss.length}) — اقتُرح الأقدم: ${miss.first}';
+      });
+    } catch (_) {}
   }
 
   Future<void> _refresh() async {
@@ -3694,11 +3719,27 @@ class _PayScreenState extends State<PayScreen> {
                                         () => kind = v ?? 'loan'))),
                           ]),
                           if (kind == 'sub')
-                            TextField(
-                                controller: monC,
-                                decoration: const InputDecoration(
-                                    labelText: 'الشهر (YYYY-MM)',
-                                    border: OutlineInputBorder())),
+                            Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                children: [
+                                  TextField(
+                                      controller: monC,
+                                      decoration:
+                                          const InputDecoration(
+                                              labelText:
+                                                  'الشهر (YYYY-MM)',
+                                              border:
+                                                  OutlineInputBorder())),
+                                  if (subHint.isNotEmpty)
+                                    Padding(
+                                        padding: const EdgeInsets.only(
+                                            top: 4),
+                                        child: Text(subHint,
+                                            style: const TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.orange))),
+                                ]),
                           if (kind == 'loan')
                             myLoans.isEmpty
                                 ? const Text(
@@ -3727,7 +3768,7 @@ class _PayScreenState extends State<PayScreen> {
                               controller: amtC,
                               keyboardType: TextInputType.number,
                               decoration: const InputDecoration(
-                                  labelText: 'المبلغ (د.ب)',
+                                  labelText: 'المبلغ (د.ب) شامل 5 اشتراك',
                                   border: OutlineInputBorder())),
                           const SizedBox(height: 8),
                           Row(children: [

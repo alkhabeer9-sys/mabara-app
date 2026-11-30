@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#1B5FAA</color>
+    <!-- الهوية البصرية 2026: خلفية أيقونة التطبيق وشاشة البداية (كريمي) -->
+    <color name="ic_launcher_background">#FFFDF8</color>
+    <color name="splash_background">#FFFDF8</color>
 </resources>

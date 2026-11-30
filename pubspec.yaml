@@ -1,7 +1,7 @@
 name: mabara_app
 description: تطبيق مبرة آل كاظم — رصيد + طلب قرض (يربط مع نفس موقع المبرة عبر api/)
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -30,8 +30,13 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.png
+    - assets/logo-mark.png
 
 flutter_launcher_icons:
+  # الهوية البصرية 2026 — الأيقونات مولّدة مسبقاً في android/ و ios/؛ هذا الإعداد لإعادة توليدها عند الحاجة
   android: true
   ios: true
-  image_path: "assets/logo.png"
+  image_path: "assets/icon-1024.png"
+  adaptive_icon_background: "#FFFDF8"
+  adaptive_icon_foreground: "assets/icon-foreground.png"
+  remove_alpha_ios: true
