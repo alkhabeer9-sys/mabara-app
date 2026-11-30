@@ -9,12 +9,19 @@ name: build-apk
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'نشر إصدار على GitHub بعد البناء (بالرقم الموجود في pubspec.yaml)'
+        type: boolean
+        default: false
   push:
     branches: [branding-2026]
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -56,10 +63,21 @@ jobs:
           OLD=$("$SIGNER" verify --print-certs old/app-arm64-v8a-release.apk | grep -m1 'SHA-256' || true)
           NEW=$("$SIGNER" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk | grep -m1 'SHA-256' || true)
           echo "OLD $OLD"; echo "NEW $NEW"
-          if [ "$OLD" = "$NEW" ]; then echo "SIGNATURE_MATCH=yes" | tee -a "$GITHUB_STEP_SUMMARY"; else echo "SIGNATURE_MATCH=no" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+          if [ "$OLD" = "$NEW" ]; then echo "SIGNATURE_MATCH=yes" | tee -a "$GITHUB_STEP_SUMMARY"; echo "match=yes" >> "$GITHUB_OUTPUT"; else echo "SIGNATURE_MATCH=no" | tee -a "$GITHUB_STEP_SUMMARY"; fi
 
       - uses: actions/upload-artifact@v4
         with:
           name: mabara-apk
           path: build/app/outputs/flutter-apk/*.apk
           retention-days: 30
+
+      - name: نشر الإصدار على GitHub
+        if: ${{ inputs.publish && steps.sig.outputs.match == 'yes' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
+          gh release create "$VER" build/app/outputs/flutter-apk/*.apk \
+            -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VER" \
+            --notes "الإصدار $VER — الهوية البصرية الجديدة لمبرة آل كاظم: ألوان الشعار، أيقونة وشاشة بداية جديدتان، وشعار الدخول. يُثبَّت فوق النسخة السابقة مباشرة. لأغلب الهواتف: app-arm64-v8a-release.apk"
+          echo "تم نشر الإصدار $VER" >> "$GITHUB_STEP_SUMMARY"
