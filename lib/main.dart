@@ -17,7 +17,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 const String kBaseUrl = 'https://mabarah.freedev.app';
 
 /// رقم نسخة هذا البناء — ارفعه مع كل Release (يجب أن يطابق versionCode).
-const int kAppVersionCode = 2;
+const int kAppVersionCode = 3;
 
 class Api {
   static String? token;
