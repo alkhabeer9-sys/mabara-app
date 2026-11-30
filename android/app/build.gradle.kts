@@ -34,11 +34,24 @@ android {
         versionName = flutter.versionName
     }
 
+    // مفتاح التوقيع: على GitHub يُمرَّر مفتاح جهاز المطوّر عبر MABARA_KEYSTORE (نفس مفتاح الإصدار 1.1.0)
+    // ليُثبَّت التحديث فوق النسخة القديمة. على الجهاز المحلي يبقى مفتاح debug الافتراضي كما كان.
+    val mabaraKeystore = System.getenv("MABARA_KEYSTORE")
+    signingConfigs {
+        if (mabaraKeystore != null) {
+            create("mabara") {
+                storeFile = file(mabaraKeystore)
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (mabaraKeystore != null) signingConfigs.getByName("mabara")
+                            else signingConfigs.getByName("debug")
         }
     }
 }
