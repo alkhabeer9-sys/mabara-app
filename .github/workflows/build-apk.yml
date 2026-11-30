@@ -26,6 +26,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # نفس إصدار Flutter المثبت على جهاز المطوّر (بُني به الإصدار 1.1.0)
+          flutter-version: 3.47.5
           cache: true
 
       - name: مفتاح التوقيع (إن وُجد)
